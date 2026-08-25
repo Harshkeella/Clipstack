@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="bar">
+    <h1 class="bar__title">Clip to Vault</h1>
+    <div class="bar__right">
+      <span id="serverDot" class="dot" title="Clip server status"></span>
+      <button id="openOptions" class="bar__link" type="button">Settings</button>
+    </div>
+  </header>
+
+  <div class="modes" role="group" aria-label="What to clip">
+    <button class="modes__btn" data-mode="article" type="button">Article</button>
+    <button class="modes__btn" data-mode="selection" type="button">Selection</button>
+    <button class="modes__btn" data-mode="page" type="button">Whole page</button>
+  </div>
+
+  <main class="body">
+    <div id="loading" class="note note--busy">Reading the page…</div>
+    <div id="error" class="note note--error" hidden></div>
+
+    <form id="form" class="form" hidden>
+      <label class="field">
+        <span class="field__label">Title</span>
+        <input id="title" class="field__input" type="text" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Tags <span class="field__hint">comma separated</span></span>
+        <input id="tags" class="field__input" type="text" autocomplete="off" />
+      </label>
+
+      <div class="row">
+        <div class="field field--grow">
+          <span class="field__label">Category <span class="field__hint">required</span></span>
+          <select id="category" class="field__input field__select">
+            <option value="" disabled selected>Choose…</option>
+            <option value="__new__">＋ New category…</option>
+          </select>
+        </div>
+
+        <div class="field field--grow">
+          <span class="field__label">Subcategory <span class="field__hint">required</span></span>
+          <select id="subcategory" class="field__input field__select" disabled>
+            <option value="" disabled selected>Choose…</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="newCategory" class="newcat" hidden>
+        <input id="newCategoryName" class="field__input newcat__name" type="text"
+               placeholder="Name" autocomplete="off" />
+        <div class="newcat__actions">
+          <button id="newCategoryAdd" class="newcat__btn newcat__btn--go" type="button">Add</button>
+          <button id="newCategoryCancel" class="newcat__btn" type="button">Cancel</button>
+        </div>
+        <p class="newcat__hint">Saved for next time. Manage the full list in Settings.</p>
+      </div>
+
+      <details class="advanced">
+        <summary class="advanced__summary">Override this clip</summary>
+        <div class="advanced__body">
+          <label class="field">
+            <span class="field__label">File name</span>
+            <input id="filename" class="field__input field__input--mono" type="text" placeholder="leave blank to use server rules" spellcheck="false" />
+          </label>
+        </div>
+      </details>
+
+      <details class="preview">
+        <summary class="preview__summary">
+          Preview <span id="stats" class="preview__stats"></span>
+        </summary>
+        <pre id="previewText" class="preview__text"></pre>
+      </details>
+    </form>
+  </main>
+
+  <footer class="foot">
+    <div id="dest" class="dest"></div>
+    <div class="foot__actions">
+      <div id="status" class="status" aria-live="polite"></div>
+      <button id="save" class="save" type="button" disabled>Send to vault</button>
+    </div>
+  </footer>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

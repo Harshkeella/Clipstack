@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+pyyaml
+qdrant-client
+neo4j
+sentence-transformers
+fastembed
+openai
+httpx

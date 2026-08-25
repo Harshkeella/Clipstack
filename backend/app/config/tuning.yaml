@@ -1,0 +1,63 @@
+# Siglum behavioural knobs. Edited live — the API re-reads this file when
+# its mtime changes, so you can tune retrieval between two queries.
+
+ingest:
+  # Every matched file is chunked, embedded and BM25-indexed. This is cheap
+  # and local, so the default is "everything that looks like prose".
+  include_globs: ["**/*.md"]
+  exclude_globs: ["**/assets/**", "**/.obsidian/**", "**/.trash/**"]
+  min_words: 120          # below this a note is a stub, not an article
+
+  # Everything clipped goes into the graph. Graph extraction costs an LLM
+  # call per section, so if the bill or the noise from off-topic clippings
+  # becomes a problem, set this back to false and the graph_filter rules below
+  # take over: a file then qualifies only if it matches ANY of them.
+  graph_all: true
+  graph_filter:
+    subcategory: ["AI", "Tech", "Technology", "Data", "Engineering"]
+    tags: ["paper", "code", "medium", "article"]
+    # Substring match against the note title, case-insensitive. A safety net
+    # for notes clipped before you settled on a category scheme.
+    title_contains: ["AI", "LLM", "RAG", "model", "GPU", "agent", "graph", "vector"]
+
+chunking:
+  target_words: 320       # a chunk aims for this; headings win over the target
+  max_words: 550          # hard ceiling before a section is split
+  overlap_words: 50       # carried between splits of the same section
+  min_words: 40           # smaller tails get merged backwards
+
+retrieval:
+  dense_top_k: 30
+  bm25_top_k: 30
+  graph_top_k: 20
+  rrf_k: 60               # RRF damping constant; higher = flatter rank weighting
+  rerank_input: 40        # candidates handed to the cross-encoder
+  final_evidence: 10      # evidence items that reach the LLM
+
+  # Per-query-type retrieval plans. The router picks one, then may adjust.
+  # Weights multiply each source's RRF contribution; they need not sum to 1.
+  plans:
+    semantic:      {dense: 0.70, bm25: 0.20, graph: 0.10, expand: false, hops: 0}
+    lexical:       {dense: 0.20, bm25: 0.70, graph: 0.10, expand: false, hops: 0}
+    entity_lookup: {dense: 0.25, bm25: 0.15, graph: 0.60, expand: true,  hops: 1}
+    relationship:  {dense: 0.20, bm25: 0.10, graph: 0.70, expand: true,  hops: 1}
+    multi_hop:     {dense: 0.25, bm25: 0.15, graph: 0.60, expand: true,  hops: 5}
+    complex:       {dense: 0.40, bm25: 0.25, graph: 0.35, expand: true,  hops: 4}
+
+graph:
+  # Ceiling on traversal depth. Was 2, which made any question needing a
+  # longer chain structurally unanswerable no matter how good the graph was:
+  # "which GPU vendor is connected to the founder of X" is five hops. Neo4j
+  # bounds the walk by relationship-type filter and result limit as well, so
+  # depth alone does not blow up.
+  max_hops: 6
+  max_paths: 40           # traversal result cap; protects against hub nodes
+  min_confidence: 0.55    # extracted relationships below this are dropped
+  # Two entities merge only when their normalised names match exactly or one
+  # is a known alias. Fuzzy matches above this ratio are *proposed*, and only
+  # accepted when the entity types agree — never on name similarity alone.
+  fuzzy_threshold: 0.92
+
+generation:
+  max_context_chars: 12000
+  temperature: 0.1
